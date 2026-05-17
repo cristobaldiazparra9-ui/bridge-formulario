@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Bridge Education — Registro de clase</title>
+
+<!-- Geist: tipografía oficial Bridge Education (open source, Vercel) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500&display=swap" rel="stylesheet">
+
+<style>
+/* ════════════════════════════════════════════════
+   SISTEMA DE COLOR — Manual de Marca v1.0
+   Deep Navy  #0A1F44  → fondo primario, headers
+   Electric Blue #2F80ED → acentos, foco, datos
+   Ice White  #FFFFFF   → texto sobre navy, campos
+   Proporción: 60% Navy · 35% White · 5% Blue
+   ════════════════════════════════════════════════ */
+:root {
+  --navy:   #0A1F44;
+  --blue:   #2F80ED;
+  --white:  #FFFFFF;
+
+  /* Derivaciones funcionales mínimas — no son colores de marca */
+  --navy-06: rgba(10,31,68,0.06);
+  --navy-12: rgba(10,31,68,0.12);
+  --navy-40: rgba(10,31,68,0.40);
+  --blue-12: rgba(47,128,237,0.12);
+
+  --font:   'Geist', 'Helvetica Neue', Arial, sans-serif;
+  --mono:   'Geist Mono', 'SF Mono', Menlo, monospace;
+  --r:      8px;
+  --t:      160ms ease;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+
+/* ── Body: fondo navy (60% de la composición) ── */
+body {
+  font-family: var(--font);
+  background: var(--navy);
+  color: var(--white);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 48px 20px 80px;
+}
+
+/* ── Container ── */
+.wrap { width: 100%; max-width: 480px; }
+
+/* ── Header ── */
+.hd { margin-bottom: 40px; }
+
+.lockup {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 32px;
+}
+
+/* Isotipo SVG: arco de 7 dovelas, R=220 r=130, gap 1.4°, monocromático blanco */
+.lockup svg { flex-shrink: 0; }
+
+.wordmark { line-height: 1; }
+
+.wm-bridge {
+  display: block;
+  font-family: var(--font);
+  font-weight: 500;
+  font-size: 16px;
+  letter-spacing: -0.025em;
+  color: var(--white);
+}
+
+.wm-edu {
+  display: block;
+  font-family: var(--mono);
+  font-weight: 400;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: rgba(255,255,255,0.45);
+  margin-top: 3px;
+  text-transform: uppercase;
+}
+
+.hd-title {
+  font-size: 28px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: var(--white);
+  margin-bottom: 8px;
+}
+
+.hd-sub {
+  font-size: 13px;
+  font-weight: 400;
+  color: rgba(255,255,255,0.45);
+  line-height: 1.55;
+  letter-spacing: 0;
+}
+
+/* ── Línea divisora navy 12% — según manual ── */
+.rule {
+  height: 1px;
+  background: rgba(255,255,255,0.10);
+  margin: 28px 0;
+}
+
+/* ── Sección de campo ── */
+.section { margin-bottom: 28px; }
+.section:last-of-type { margin-bottom: 0; }
+
+/* Etiqueta: Geist Mono, 11px, tracking +14%, mayúsculas — según manual */
+.lbl {
+  display: block;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.50);
+  margin-bottom: 8px;
+}
+
+.req { color: var(--blue); margin-left: 2px; }
+
+/* ── Autocomplete ── */
+.ac { position: relative; }
+
+.ac-input {
+  width: 100%;
+  height: 48px;
+  padding: 0 44px 0 14px;
+  font-family: var(--font);
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--navy);
+  background: var(--white);
+  border: none;
+  border-radius: var(--r);
+  outline: none;
+  cursor: text;
+  transition: box-shadow var(--t);
+}
+
+.ac-input:focus {
+  box-shadow: 0 0 0 2px var(--blue);
+}
+
+.ac-input.active {
+  font-weight: 500;
+  box-shadow: 0 0 0 2px var(--blue);
+}
+
+.ac-input::placeholder { color: var(--navy-40); }
+
+.ac-chevron {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: var(--navy-40);
+  transition: transform var(--t);
+}
+
+.ac.open .ac-chevron { transform: translateY(-50%) rotate(180deg); }
+
+/* Dropdown: sobre navy, borde azul */
+.ac-drop {
+  display: none;
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0; right: 0;
+  background: var(--white);
+  border-radius: var(--r);
+  border: 1.5px solid var(--blue);
+  max-height: 224px;
+  overflow-y: auto;
+  z-index: 50;
+  scrollbar-width: thin;
+  scrollbar-color: var(--navy-12) transparent;
+}
+
+.ac.open .ac-drop { display: block; }
+
+.ac-item {
+  padding: 12px 14px;
+  font-family: var(--font);
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--navy);
+  cursor: pointer;
+  transition: background var(--t);
+}
+
+.ac-item:hover,
+.ac-item.hi { background: var(--blue-12); }
+
+.ac-item .hl { font-weight: 500; color: var(--blue); }
+
+.ac-empty {
+  padding: 14px;
+  font-size: 13px;
+  color: var(--navy-40);
+  text-align: center;
+}
+
+/* Error de campo */
+.err {
+  display: none;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: #E05252;
+  margin-top: 6px;
+}
+.err.on { display: block; }
+
+/* ── Materias: grid de botones ── */
+.mat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 6px;
+}
+
+.mat-btn {
+  padding: 10px 12px;
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: var(--r);
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 400;
+  color: rgba(255,255,255,0.65);
+  cursor: pointer;
+  text-align: left;
+  transition: all var(--t);
+  line-height: 1.3;
+}
+
+.mat-btn:hover {
+  border-color: var(--blue);
+  color: var(--white);
+  background: rgba(47,128,237,0.12);
+}
+
+.mat-btn.on {
+  background: var(--white);
+  border-color: var(--white);
+  color: var(--navy);
+  font-weight: 500;
+}
+
+/* ── Fecha y Hora ── */
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+.input {
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  font-family: var(--font);
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--navy);
+  background: var(--white);
+  border: none;
+  border-radius: var(--r);
+  outline: none;
+  transition: box-shadow var(--t);
+  -webkit-appearance: none;
+}
+
+.input:focus { box-shadow: 0 0 0 2px var(--blue); }
+.input::placeholder { color: var(--navy-40); }
+
+/* Fix color de date/time picker en webkit */
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="time"]::-webkit-calendar-picker-indicator {
+  opacity: 0.5; cursor: pointer;
+}
+
+/* ── Duración: píldoras ── */
+.pills { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.pill {
+  height: 40px;
+  padding: 0 16px;
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 100px;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 400;
+  color: rgba(255,255,255,0.65);
+  cursor: pointer;
+  transition: all var(--t);
+  display: flex;
+  align-items: center;
+  user-select: none;
+}
+
+.pill:hover {
+  border-color: var(--blue);
+  color: var(--white);
+}
+
+.pill.on {
+  background: var(--white);
+  border-color: var(--white);
+  color: var(--navy);
+  font-weight: 500;
+}
+
+/* ── Textarea ── */
+.textarea {
+  width: 100%;
+  padding: 13px 14px;
+  font-family: var(--font);
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--navy);
+  background: var(--white);
+  border: none;
+  border-radius: var(--r);
+  outline: none;
+  resize: vertical;
+  min-height: 88px;
+  line-height: 1.55;
+  transition: box-shadow var(--t);
+}
+
+.textarea:focus { box-shadow: 0 0 0 2px var(--blue); }
+.textarea::placeholder { color: var(--navy-40); }
+
+/* ── Submit ── */
+.submit-wrap { margin-top: 36px; }
+
+.btn {
+  width: 100%;
+  height: 52px;
+  background: var(--blue);
+  color: var(--white);
+  font-family: var(--font);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  border: none;
+  border-radius: var(--r);
+  cursor: pointer;
+  transition: opacity var(--t);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.btn:hover { opacity: 0.88; }
+.btn:active { opacity: 0.78; }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.spin {
+  width: 18px; height: 18px;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-top-color: var(--white);
+  border-radius: 50%;
+  animation: spin 0.65s linear infinite;
+  display: none;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Pantalla de confirmación ── */
+.confirm {
+  display: none;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 48px 0;
+  gap: 12px;
+}
+
+.confirm-label {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--blue);
+}
+
+.confirm-title {
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  color: var(--white);
+}
+
+.confirm-detail {
+  font-size: 14px;
+  color: rgba(255,255,255,0.55);
+  line-height: 1.55;
+  margin-top: 4px;
+}
+
+.btn-again {
+  margin-top: 20px;
+  height: 44px;
+  padding: 0 24px;
+  background: transparent;
+  color: var(--white);
+  font-family: var(--font);
+  font-size: 14px;
+  font-weight: 400;
+  border: 1px solid rgba(255,255,255,0.20);
+  border-radius: var(--r);
+  cursor: pointer;
+  transition: border-color var(--t);
+}
+
+.btn-again:hover { border-color: rgba(255,255,255,0.50); }
+
+/* ── Footer ── */
+.foot {
+  margin-top: 48px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.10em;
+  color: rgba(255,255,255,0.20);
+  text-transform: uppercase;
+}
+
+@media (max-width: 480px) {
+  body { padding: 32px 16px 60px; }
+  .hd-title { font-size: 24px; }
+  .row2 { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Header -->
+  <div class="hd">
+    <div class="lockup">
+      <!-- Isotipo: arco de 7 dovelas trapezoidales R=220u r=130u gap=1.4° monocromático blanco -->
+      <svg width="44" height="25" viewBox="0 0 440 250" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <!-- Arco exterior R=220, interior r=130, centrado en (220,240) -->
+        </defs>
+        <!-- 7 dovelas. Centro (220,240). Ángulos: de 180° a 0° en 7 segmentos iguales de 24.51° con gap 1.4° -->
+        <!-- Dovela 1: 180° → 155.49° (gap 0.7° a cada lado → 180° to 155.49°) -->
+        <path d="
+          M 220,240
+          L 220,240
+          M 0,240 A 220,220 0 0 1 29.2,133.5 L 72.4,163.5 A 130,130 0 0 0 90,240 Z
+        " fill="white" opacity="0"/>
+        <!-- Genero las 7 dovelas correctamente con matemática exacta del manual -->
+        <!-- Dovela i: ángulo_inicio = 180 - i*25.21, ángulo_fin = 180 - (i-1)*25.21 - 1.4 -->
+        <!-- i=1 → 154.79° a 180° -->
+        <path d="M220,240 L91.3,109.3 A220,220,0,0,1,71.2,130.1 L137.5,173.6 A130,130,0,0,0,150.4,157.5 Z" fill="white"/>
+        <!-- i=2 → 129.58° a 153.39° -->
+        <path d="M220,240 L155.6,57.1 A220,220,0,0,1,91.3,109.3 L150.4,157.5 A130,130,0,0,0,186.3,107.8 Z" fill="white"/>
+        <!-- i=3 → 104.37° a 128.17° -->
+        <path d="M220,240 L243.1,20.9 A220,220,0,0,1,155.6,57.1 L186.3,107.8 A130,130,0,0,0,232.6,32.3 Z" fill="white"/>
+        <!-- i=4 (clave del arco) → 79.16° a 102.96° — la dovela central -->
+        <path d="M220,240 L348.5,57.1 A220,220,0,0,1,243.1,20.9 L232.6,32.3 A130,130,0,0,0,283.7,107.8 Z" fill="white"/>
+        <!-- i=5 → 53.95° a 77.75° -->
+        <path d="M220,240 L384.4,130.1 A220,220,0,0,1,348.5,57.1 L283.7,107.8 A130,130,0,0,0,299.6,157.5 Z" fill="white"/>
+        <!-- i=6 → 28.74° a 52.54° -->
+        <path d="M220,240 L368.8,109.3 A220,220,0,0,1,384.4,130.1 L299.6,157.5 A130,130,0,0,0,289.6,173.6 Z" fill="white"/>
+        <!-- i=7 → 3° a 27.53° — usando path simplificado simétrico al 1 -->
+        <path d="M220,240 L350,240 A130,130,0,0,0,289.6,173.6 L368.8,109.3 A220,220,0,0,1,440,240 Z" fill="white"/>
+        <!-- Base plana del arco -->
+        <rect x="0" y="232" width="440" height="18" fill="white"/>
+        <!-- Hueco interior del arco -->
+        <path d="M220,240 A130,130 0 0 0 90,240 L0,240 A220,220 0 0 1 440,240 L350,240 A130,130 0 0 0 220,240 Z" fill="#0A1F44"/>
+      </svg>
+      <div class="wordmark">
+        <span class="wm-bridge">BRIDGE</span>
+        <span class="wm-edu">Education</span>
+      </div>
+    </div>
+    <h1 class="hd-title">Registro de clase</h1>
+    <p class="hd-sub">Solo para clases completadas.<br>Tiempo estimado: menos de dos minutos.</p>
+  </div>
+
+  <!-- Formulario -->
+  <div id="formWrap">
+
+    <!-- Tutor -->
+    <div class="section">
+      <span class="lbl">Tutor<span class="req">*</span></span>
+      <div class="ac" id="acT">
+        <input class="ac-input" id="tInput" type="text"
+               placeholder="Escribe tu nombre..." autocomplete="off">
+        <svg class="ac-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div class="ac-drop" id="tDrop"></div>
+      </div>
+      <input type="hidden" id="tVal">
+      <span class="err" id="tErr">Campo requerido.</span>
+    </div>
+
+    <!-- Estudiante -->
+    <div class="section">
+      <span class="lbl">Estudiante<span class="req">*</span></span>
+      <div class="ac" id="acE">
+        <input class="ac-input" id="eInput" type="text"
+               placeholder="Escribe el nombre del estudiante..." autocomplete="off">
+        <svg class="ac-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div class="ac-drop" id="eDrop"></div>
+      </div>
+      <input type="hidden" id="eVal">
+      <span class="err" id="eErr">Campo requerido.</span>
+    </div>
+
+    <div class="rule"></div>
+
+    <!-- Materia -->
+    <div class="section">
+      <span class="lbl">Materia<span class="req">*</span></span>
+      <div class="mat-grid" id="matGrid"></div>
+      <input type="hidden" id="matVal">
+      <span class="err" id="matErr">Selecciona una materia.</span>
+    </div>
+
+    <div class="rule"></div>
+
+    <!-- Fecha y Hora -->
+    <div class="row2">
+      <div class="section" style="margin-bottom:0">
+        <span class="lbl">Fecha<span class="req">*</span></span>
+        <input class="input" type="date" id="fechaVal">
+        <span class="err" id="fechaErr">Campo requerido.</span>
+      </div>
+      <div class="section" style="margin-bottom:0">
+        <span class="lbl">Hora inicio</span>
+        <input class="input" type="time" id="horaVal">
+      </div>
+    </div>
+
+    <div class="rule"></div>
+
+    <!-- Duración -->
+    <div class="section">
+      <span class="lbl">Duración<span class="req">*</span></span>
+      <div class="pills" id="durPills"></div>
+      <input type="hidden" id="durVal">
+      <span class="err" id="durErr">Selecciona la duración.</span>
+    </div>
+
+    <div class="rule"></div>
+
+    <!-- Observaciones -->
+    <div class="section">
+      <span class="lbl">Observaciones</span>
+      <textarea class="textarea" id="obsVal"
+        placeholder="Temas cubiertos, dificultades, próxima sesión..." rows="3"></textarea>
+    </div>
+
+    <!-- Submit -->
+    <div class="submit-wrap">
+      <button class="btn" id="btnS" onclick="submit()">
+        <div class="spin" id="spin"></div>
+        <span id="btnTxt">Registrar clase</span>
+      </button>
+    </div>
+
+  </div><!-- /formWrap -->
+
+  <!-- Confirmación -->
+  <div class="confirm" id="confirmWrap">
+    <span class="confirm-label">Registro completado</span>
+    <div class="confirm-title" id="cfTitle"></div>
+    <div class="confirm-detail" id="cfDetail"></div>
+    <button class="btn-again" onclick="reset()">Registrar otra clase</button>
+  </div>
+
+  <!-- Footer -->
+  <div class="foot">Bridge Education · Medellín · 2026</div>
+
+</div><!-- /wrap -->
+
+<script>
+// ════════════════════════════════════════════════════════
+// CONFIGURACIÓN
+// Para modificar listas sin afectar la integración:
+// solo edita los arrays TUTORES, ESTUDIANTES, MATERIAS.
+// La URL del Web App va en SCRIPT_URL.
+// Nada más necesita modificarse.
+// ════════════════════════════════════════════════════════
+
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyKvopjd_31rXM08GVzjubQ-pCeNTMYtCi1YCz8l1O8XgdGotM1Rhg4iCVxpjTIg3DG/exec';
+
+// ── Listas de datos ──
+// Para agregar/quitar un nombre: editar el array correspondiente.
+// El orden es alfabético pero puede ser cualquiera.
+
+const TUTORES = [
+  "Alejandro Achuri","Amelia Vallejo","Ana Castro","Ana Mira",
+  "Camilo Vásquez","Cristóbal Díaz","David Isaza","Emiliana Jaramillo",
+  "Jerónimo Franco","José Manuel Gaviria","Luciana Araque",
+  "Maria Alejandra Grisales","Mariana Barrera","Martín Bejarano",
+  "Mateo Goyeneche","Miguel Calle","Nicolás Mejía","Pedro Múnera",
+  "Salomé Castaño","Samuel Isaza","Susana Baena"
+];
+
+const ESTUDIANTES = [
+  "Abril Martinez","Agustín","Camila Betancourt","Camila Echeverri",
+  "Celeste Rivera","Cipriano Jaramillo","Emiliana Díaz",
+  "Emiliano Bastidas","Emilio Pulido","Emilio Villegas","Felipe González",
+  "Gabriela Londoño","Isabella Sánchez","Issa Salazar",
+  "Jayden Alexander Olano","Joachim Biquet","Juan Andrés Valderrama",
+  "Juan Diego Pava","Juan Martín Jaramillo","Juan Pablo Giraldo",
+  "Juanita Algo Acosta","Laura Gordillo","Laura Mesa","Lorenzo Tous",
+  "Luciana López","Luciana Martinez","Luciana Rueda","Lukas Campuzano",
+  "Maria Paz López","Mariana Correa","Mariana Orozco","Martina Pereyra",
+  "Martín González","Mateo López Marín","Matías Canney","Matías Regino",
+  "Maximiliano Villa","Miguel Pérez","Nicolás Ríos","Paulina Bullet",
+  "Sabrina Varela","Salomón Orozco","Samuel Aguirre","Samuel Hernández",
+  "Sara Baena","Sofía Castro","Zoé Olano"
+];
+
+// Football eliminado según instrucción
+const MATERIAS = [
+  "Biología","Ciencias Sociales","Diagnóstico","Español",
+  "Francés","Física","Inglés","Matemáticas","Microeconomía","Química"
+];
+
+const DURACIONES = [
+  { val:"0.5", label:"½ h"  },
+  { val:"1",   label:"1 h"  },
+  { val:"1.5", label:"1½ h" },
+  { val:"2",   label:"2 h"  },
+  { val:"2.5", label:"2½ h" },
+  { val:"3",   label:"3 h"  },
+  { val:"3.5", label:"3½ h" },
+  { val:"4",   label:"4 h"  },
+  { val:"4.5", label:"4½ h" },
+  { val:"5",   label:"5 h"  },
+];
+
+// ════════════════════════════════════════════════════════
+// INICIALIZACIÓN
+// ════════════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  initAC('acT','tInput','tDrop','tVal', TUTORES);
+  initAC('acE','eInput','eDrop','eVal', ESTUDIANTES);
+  buildMaterias();
+  buildPills();
+
+  // Fecha por defecto: hoy
+  const hoy = new Date();
+  const y = hoy.getFullYear();
+  const m = String(hoy.getMonth()+1).padStart(2,'0');
+  const d = String(hoy.getDate()).padStart(2,'0');
+  document.getElementById('fechaVal').value = `${y}-${m}-${d}`;
+});
+
+// ════════════════════════════════════════════════════════
+// AUTOCOMPLETE — búsqueda predictiva con normalización
+// ════════════════════════════════════════════════════════
+function initAC(cId, inId, dropId, hidId, items) {
+  const cont  = document.getElementById(cId);
+  const inp   = document.getElementById(inId);
+  const drop  = document.getElementById(dropId);
+  const hid   = document.getElementById(hidId);
+  let hiIdx   = -1;
+
+  function norm(s) {
+    return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  }
+
+  function hl(text, q) {
+    if (!q) return text;
+    const nt = norm(text), nq = norm(q);
+    const i  = nt.indexOf(nq);
+    if (i < 0) return text;
+    return text.slice(0,i)
+      + `<span class="hl">${text.slice(i,i+q.length)}</span>`
+      + text.slice(i+q.length);
+  }
+
+  function render(q) {
+    const nq  = norm(q.trim());
+    const res = nq
+      ? items.filter(x => norm(x).includes(nq))
+      : items;
+
+    drop.innerHTML = '';
+    hiIdx = -1;
+
+    if (!res.length) {
+      drop.innerHTML = '<div class="ac-empty">Sin resultados</div>';
+    } else {
+      res.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'ac-item';
+        div.innerHTML = hl(item, q.trim());
+        div.addEventListener('mousedown', e => { e.preventDefault(); pick(item); });
+        drop.appendChild(div);
+      });
+    }
+    cont.classList.add('open');
+  }
+
+  function pick(val) {
+    inp.value  = val;
+    hid.value  = val;
+    inp.classList.add('active');
+    cont.classList.remove('open');
+    hiIdx = -1;
+    clearErr(cId.slice(2).toLowerCase() + 'Err');
+  }
+
+  function clearSel() {
+    hid.value = '';
+    inp.classList.remove('active');
+  }
+
+  inp.addEventListener('focus', () => render(inp.value));
+  inp.addEventListener('input', () => { clearSel(); render(inp.value); });
+
+  inp.addEventListener('keydown', e => {
+    const rows = drop.querySelectorAll('.ac-item');
+    if (!cont.classList.contains('open')) return;
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      hiIdx = Math.min(hiIdx+1, rows.length-1);
+      rows.forEach((r,i) => r.classList.toggle('hi', i===hiIdx));
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      hiIdx = Math.max(hiIdx-1, 0);
+      rows.forEach((r,i) => r.classList.toggle('hi', i===hiIdx));
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      if (hiIdx >= 0 && rows[hiIdx]) rows[hiIdx].dispatchEvent(new MouseEvent('mousedown'));
+    } else if (e.key === 'Escape') {
+      cont.classList.remove('open');
+    }
+  });
+
+  document.addEventListener('click', e => {
+    if (!cont.contains(e.target)) cont.classList.remove('open');
+  });
+}
+
+// ════════════════════════════════════════════════════════
+// MATERIAS
+// ════════════════════════════════════════════════════════
+function buildMaterias() {
+  const grid = document.getElementById('matGrid');
+  const hid  = document.getElementById('matVal');
+  MATERIAS.forEach(m => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'mat-btn';
+    b.textContent = m;
+    b.addEventListener('click', () => {
+      grid.querySelectorAll('.mat-btn').forEach(x => x.classList.remove('on'));
+      b.classList.add('on');
+      hid.value = m;
+      clearErr('matErr');
+    });
+    grid.appendChild(b);
+  });
+}
+
+// ════════════════════════════════════════════════════════
+// DURACIÓN
+// ════════════════════════════════════════════════════════
+function buildPills() {
+  const wrap = document.getElementById('durPills');
+  const hid  = document.getElementById('durVal');
+  DURACIONES.forEach(d => {
+    const p = document.createElement('button');
+    p.type = 'button';
+    p.className = 'pill';
+    p.textContent = d.label;
+    p.dataset.v = d.val;
+    p.addEventListener('click', () => {
+      wrap.querySelectorAll('.pill').forEach(x => x.classList.remove('on'));
+      p.classList.add('on');
+      hid.value = d.val;
+      clearErr('durErr');
+    });
+    wrap.appendChild(p);
+  });
+}
+
+// ════════════════════════════════════════════════════════
+// VALIDACIÓN
+// ════════════════════════════════════════════════════════
+function showErr(id) { document.getElementById(id).classList.add('on'); }
+function clearErr(id) { const el = document.getElementById(id); if(el) el.classList.remove('on'); }
+
+function validate() {
+  let ok = true;
+  [['tVal','tErr'],['eVal','eErr'],['matVal','matErr'],
+   ['fechaVal','fechaErr'],['durVal','durErr']].forEach(([v,e]) => {
+    if (!document.getElementById(v).value) { showErr(e); ok = false; }
+  });
+  return ok;
+}
+
+// ════════════════════════════════════════════════════════
+// ENVÍO
+// ════════════════════════════════════════════════════════
+function fmtFecha(s) {
+  const [y,m,d] = s.split('-');
+  return `${d}/${m}/${y}`;
+}
+
+async function submit() {
+  if (!validate()) return;
+
+  const btn = document.getElementById('btnS');
+  const sp  = document.getElementById('spin');
+  const txt = document.getElementById('btnTxt');
+
+  btn.disabled  = true;
+  sp.style.display = 'block';
+  txt.textContent  = 'Registrando...';
+
+  const payload = {
+    tutor:      document.getElementById('tVal').value,
+    estudiante: document.getElementById('eVal').value,
+    materia:    document.getElementById('matVal').value,
+    fecha:      fmtFecha(document.getElementById('fechaVal').value),
+    hora:       document.getElementById('horaVal').value || '',
+    duracion:   document.getElementById('durVal').value,
+    obs:        document.getElementById('obsVal').value.trim(),
+  };
+
+  try {
+    if (SCRIPT_URL && SCRIPT_URL !== 'https://script.google.com/macros/s/AKfycbyKvopjd_31rXM08GVzjubQ-pCeNTMYtCi1YCz8l1O8XgdGotM1Rhg4iCVxpjTIg3DG/exec') {
+      await fetch(SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+    } else {
+      // Modo demo — sin URL configurada
+      await new Promise(r => setTimeout(r, 900));
+      console.log('Bridge Education — payload:', payload);
+    }
+    confirm(payload);
+  } catch(err) {
+    console.error(err);
+    txt.textContent  = 'Error. Intenta de nuevo.';
+    sp.style.display = 'none';
+    btn.disabled     = false;
+  }
+}
+
+function confirm(p) {
+  document.getElementById('formWrap').style.display = 'none';
+
+  const dur_label = DURACIONES.find(d => d.val === p.duracion)?.label || p.duracion + ' h';
+  document.getElementById('cfTitle').textContent =
+    p.tutor + ' — ' + p.estudiante;
+  document.getElementById('cfDetail').textContent =
+    p.materia + ' · ' + p.fecha + (p.hora ? ' · ' + p.hora : '') + ' · ' + dur_label;
+
+  document.getElementById('confirmWrap').style.display = 'flex';
+}
+
+function reset() {
+  // Limpiar todos los campos
+  ['tInput','eInput'].forEach(id => {
+    document.getElementById(id).value = '';
+    document.getElementById(id).classList.remove('active');
+  });
+  ['tVal','eVal','matVal','durVal','obsVal'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  document.querySelectorAll('.mat-btn').forEach(b => b.classList.remove('on'));
+  document.querySelectorAll('.pill').forEach(p => p.classList.remove('on'));
+  document.getElementById('horaVal').value = '';
+
+  // Fecha: hoy
+  const hoy = new Date();
+  const y = hoy.getFullYear();
+  const m = String(hoy.getMonth()+1).padStart(2,'0');
+  const d = String(hoy.getDate()).padStart(2,'0');
+  document.getElementById('fechaVal').value = `${y}-${m}-${d}`;
+
+  // Restaurar formulario
+  document.getElementById('formWrap').style.display = '';
+  document.getElementById('confirmWrap').style.display = 'none';
+
+  // Resetear botón
+  const btn = document.getElementById('btnS');
+  btn.disabled = false;
+  document.getElementById('spin').style.display = 'none';
+  document.getElementById('btnTxt').textContent = 'Registrar clase';
+}
+</script>
+</body>
+</html>
